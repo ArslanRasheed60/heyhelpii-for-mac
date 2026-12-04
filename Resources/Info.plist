@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>HeyHelpii</string>
+	<key>CFBundleExecutable</key>
+	<string>HeyHelpii</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.devfamz.helpii</string>
+	<key>CFBundleName</key>
+	<string>HeyHelpii</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.devfamz.helpii</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>heyhelpii</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.2</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>HeyHelpii controls Spotify when you ask it to play something.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>HeyHelpii reads your calendar to show a countdown before a meeting when you turn on Upcoming meetings.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Read and write files in workspaces you select for your agents.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Read and write files in workspaces you select for your agents.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Save and open the files your agents make.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>HeyHelpii listens only when you start voice chat, dictation, or a microphone test.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Attach the screen you choose to a question or an agent task.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Convert your voice into text for chat and dictation.</string>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
+</dict>
+</plist>

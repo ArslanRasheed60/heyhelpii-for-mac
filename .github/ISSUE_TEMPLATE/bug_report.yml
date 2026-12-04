@@ -1,0 +1,38 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Hold Control + Option\n2. Say …\n3. …"
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "15.4"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HeyHelpii version
+      description: Settings › General › App updates
+  - type: dropdown
+    id: providers
+    attributes:
+      label: Model provider
+      options: [Anthropic, OpenAI, Google Gemini, Custom endpoint, Not relevant]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics or screenshots
+      description: Settings › General › Report a bug saves diagnostics to a folder. Check them for anything private before attaching. Never paste API keys.

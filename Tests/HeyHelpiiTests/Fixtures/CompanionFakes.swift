@@ -1,0 +1,1 @@
+../../CompanionAppTests/CompanionFakes.swift

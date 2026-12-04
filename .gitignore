@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+.DS_Store
+build/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.xcuserstate
+
+# Local sound effects (README: Sound effects). Not part of the repository.
+Resources/Sounds/
