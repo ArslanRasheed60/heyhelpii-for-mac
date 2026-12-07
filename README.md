@@ -8,6 +8,41 @@ straight from your Mac to the providers you choose.
 
 <!-- Demo: add a 20–30 second screen recording here, e.g. ![HeyHelpii demo](docs/demo.gif) -->
 
+## Install
+
+**Requirements:** a Mac with Apple silicon (M1 or later) and macOS 14.2 or later.
+
+1. Download `HeyHelpii-<version>.dmg` from the [latest release](https://github.com/ArslanRasheed60/heyhelpii-for-mac/releases/latest).
+2. Open the DMG and drag **HeyHelpii** into **Applications**.
+3. Open HeyHelpii from Applications. The first time, macOS blocks it, because this build is not yet signed by an
+   Apple-verified developer:
+   - Click **Done** (or **OK**) on the warning.
+   - Open **System Settings › Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to
+     "HeyHelpii was blocked".
+   - Confirm with **Open Anyway** and your Mac password. From then on it opens normally.
+   - On macOS 14 you can instead right-click HeyHelpii in Applications, choose **Open**, then **Open** again.
+4. Follow the first-run setup: choose a model and a voice, paste your keys (see [Start free](#start-free-in-3-steps)),
+   then allow what HeyHelpii asks for:
+   - **Microphone** and **Speech Recognition**, to hear you.
+   - **Accessibility**, to work with other apps and use the shortcut.
+   - **Screen & System Audio Recording**, to see your screen when you ask.
+
+   If a permission doesn't take, open System Settings › Privacy & Security, find it, turn HeyHelpii off and on again,
+   and reopen the app.
+
+<details>
+<summary>Still blocked? Use Terminal</summary>
+
+```sh
+xattr -dr com.apple.quarantine /Applications/HeyHelpii.app
+```
+
+This removes the "downloaded from the internet" flag from the app. Only do it for a copy you downloaded from this
+repository's releases.
+</details>
+
+To update, quit HeyHelpii, drag the new version into Applications and replace the old one. Your keys and settings stay.
+
 ## Start free in 3 steps
 
 1. **Get a free model key.** Pick one:
@@ -21,7 +56,7 @@ straight from your Mac to the providers you choose.
      It also improves listening.
    - **No key:** HeyHelpii uses your Mac's voice. Download a Premium one in System Settings › Accessibility › Spoken
      Content › System voice › Manage Voices for a much better sound.
-3. **Build and open the app** (see [Build the app](#build-the-app)), paste the keys on the first-run pages, and grant the
+3. **Install and open the app** (see [Install](#install)), paste the keys on the first-run pages, and grant the
    permissions it asks for.
 
 Free tiers have limits and can change, and some providers may use free-tier prompts to improve their products.
@@ -68,7 +103,7 @@ Add keys during first-run setup or in Settings › API Keys. They are stored in 
 - Apple's Swift toolchain. The Command Line Tools are enough; Xcode is not required.
 - No third-party packages.
 
-## Build the app
+## Build from source
 
 ```sh
 HEYHELPII_SIGNING_IDENTITY="<your code-signing identity>" ./scripts/build-app.sh release

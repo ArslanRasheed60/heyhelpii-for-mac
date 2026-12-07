@@ -131,6 +131,8 @@ public struct NarrationReport: Sendable, Equatable {
 
     private var isStale: Bool { canvas.isStale }
     private var linesReady: Bool { state.lines.count > state.firstLineIndex || state.finished || isStale }
+    /// The answer has begun to stream in, though its first line is not complete yet.
+    private var answerHasStarted: Bool { !state.programSoFar.isEmpty }
 
     private var arrived: Int { textOnly ? textHanded.count : (voice?.arrivedCount ?? 0) }
     private var began: Int { textOnly ? textBegan : (voice?.beganCount ?? 0) }
@@ -142,9 +144,10 @@ public struct NarrationReport: Sendable, Equatable {
         // The wait and the filler need `!textOnly && client != nil && !oneBrainTurn`.
         let speaksFillers = hasVoice && (hooks.speaksFillers ?? !hooks.isBrainTurn)
         if speaksFillers {
-            await wait(NarrationTiming.beforeFillerWait) { self.linesReady || self.state.isSearchingTheWeb }
-            // A filler speaks only while there is still nothing to say.
-            if !state.lines.indices.contains(state.firstLineIndex), !state.finished, !isStale {
+            await wait(NarrationTiming.beforeFillerWait) { self.linesReady || self.state.isSearchingTheWeb || self.answerHasStarted }
+            // A filler speaks only while there is still nothing to say: no line yet and no answer coming in. A web search
+            // gets its own line, since it is a real wait.
+            if !state.lines.indices.contains(state.firstLineIndex), !state.finished, !isStale, state.isSearchingTheWeb || !answerHasStarted {
                 let filler = state.isSearchingTheWeb ? nextWebFiller() : nextFiller()
                 voice?.speak(filler)
                 fillers += 1

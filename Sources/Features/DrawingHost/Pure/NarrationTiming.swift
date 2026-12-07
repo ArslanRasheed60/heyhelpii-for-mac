@@ -3,7 +3,9 @@ import Foundation
 /// Exact numbers of the narration driver.
 public enum NarrationTiming {
     public static let poll = 0.040
-    public static let beforeFillerWait = 1.4
+    /// How long a spoken answer may be silent before a short filler. A pause of up to about two seconds reads as
+    /// thinking; past that a filler keeps the conversation alive.
+    public static let beforeFillerWait = 2.5
     public static let firstLineDeadline = 90.0
     public static let firstLineDeadlineAfterFiller = 95.0
     public static let fillerArrivalWait = 4.0
@@ -25,7 +27,7 @@ public enum NarrationTiming {
     public static let pacingFillerGap = 180.0
     public static let pacingFillerAdds = 4.0
 
-    public static let fillers = ["One sec.", "Sure, one sec.", "Mm, let me see.", "Okay."]
+    public static let fillers = ["Mm, let me see.", "One sec."]
     public static let pacingFiller = "Almost there."
     public static let webSearchFillers = ["Let me look that up.", "Let me check online.", "Let me search for that."]
 

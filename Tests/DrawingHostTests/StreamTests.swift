@@ -221,13 +221,13 @@ import Testing
         let n = NarratorRig(lines: [])
         n.s.driver.state.finished = false
         n.script()
-        n.s.time.at(2) {
+        n.s.time.at(3) {
             n.s.rig.engine.nextAnalysis = { _, _ in analysis(lines: ["real"], marks: 1) }
             if let a = n.s.rig.canvas.feed(code: "y;", done: true) { n.s.driver.state.absorb(a) }
             n.s.driver.state.finished = true
         }
         await n.run()
-        #expect(n.voice.spoken == ["One sec.", "real"])
+        #expect(n.voice.spoken == [NarrationTiming.fillers[0], "real"])
         #expect(n.s.rig.engine.calls.contains("line0"))
     }
     @Test func noFillerWhenLinesAreReady() async {
@@ -335,14 +335,51 @@ import Testing
         n.hooks.speaksFillers = true
         n.s.driver.state.finished = false
         n.script()
-        n.s.time.at(2) {
+        n.s.time.at(3) {
             n.s.rig.engine.nextAnalysis = { _, _ in analysis(lines: ["real"], marks: 1) }
             if let a = n.s.rig.canvas.feed(code: "y;", done: true) { n.s.driver.state.absorb(a) }
             n.s.driver.state.finished = true
         }
         await n.run()
-        #expect(n.voice.spoken.first == "One sec.")
+        #expect(n.voice.spoken.first == NarrationTiming.fillers[0])
         #expect(n.voice.spoken.last == "real")
+    }
+
+    @Test func anAnswerThatStartsWithinTheWaitHasNoFiller() async {
+        #expect(NarrationTiming.beforeFillerWait == 2.5)
+        let n = NarratorRig(lines: [])
+        n.hooks.isBrainTurn = true
+        n.hooks.speaksFillers = true
+        n.s.driver.state.finished = false
+        n.script()
+        n.s.time.at(2.4) {
+            n.s.rig.engine.nextAnalysis = { _, _ in analysis(lines: ["real"], marks: 1) }
+            if let a = n.s.rig.canvas.feed(code: "y;", done: true) { n.s.driver.state.absorb(a) }
+            n.s.driver.state.finished = true
+        }
+        await n.run()
+        #expect(n.voice.spoken == ["real"])
+    }
+
+    @Test func anAnswerAlreadyStreamingHasNoFillerEvenIfItsFirstLineIsSlow() async {
+        let n = NarratorRig(lines: [])
+        n.hooks.isBrainTurn = true
+        n.hooks.speaksFillers = true
+        n.s.driver.state.finished = false
+        n.script()
+        n.s.time.at(1) { n.s.driver.state.programSoFar = "say(\"Here" }
+        n.s.time.at(5) {
+            n.s.rig.engine.nextAnalysis = { _, _ in analysis(lines: ["real"], marks: 1) }
+            if let a = n.s.rig.canvas.feed(code: "y;", done: true) { n.s.driver.state.absorb(a) }
+            n.s.driver.state.finished = true
+        }
+        await n.run()
+        #expect(!n.voice.spoken.contains { NarrationTiming.fillers.contains($0) })
+        #expect(n.voice.spoken.last == "real")
+    }
+
+    @Test func theFillersAreTheSoftOnes() {
+        #expect(NarrationTiming.fillers == ["Mm, let me see.", "One sec."])
     }
 
     @Test func webFillersGoRoundRobin() async {
