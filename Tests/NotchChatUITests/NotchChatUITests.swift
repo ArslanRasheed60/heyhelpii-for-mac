@@ -1248,3 +1248,44 @@ private extension Date {
         #expect(host.fittingSize.height >= 30 + 10)
     }
 }
+
+/// An open full report is the only thing in the notch: under glass it has no backing, so the chat tab must not show
+/// through it (the report and the chat were drawn on top of each other after a job finished).
+@MainActor @Suite struct FullReplyCoversTheChatTests {
+    @Test func theTabUnderAnOpenReportIsHidden() {
+        typealias S = NotchHeyHelpiiPeekSurface<Color, Color, Color, Color, Color>
+        #expect(S.tabOpacity(fullReplyIsOpen: true) == 0)
+        #expect(S.tabOpacity(fullReplyIsOpen: false) == 1)
+    }
+
+    /// The chat is red and the report is see-through, like the report under glass. A picture is written when
+    /// `HEYHELPII_RENDER_DIR` is set.
+    @Test func noChatShowsThroughASeeThroughReport() throws {
+        func middlePixel(reportOpen: Bool, name: String) throws -> NSColor {
+            let peek = NotchPeekModel()
+            peek.select(.chat)
+            if reportOpen { peek.tabs.openFullReply(entryID: "e", source: nil, isOnAgentPeek: true) }
+            #expect((peek.tabs.expandedReplyEntryID != nil) == reportOpen)
+            let surface = NotchHeyHelpiiPeekSurface(
+                model: peek, hardwareNotchTopInset: 32, home: { Color.blue }, chat: { Color.red }, settings: { Color.blue },
+                document: { Color.green }, fullReply: { _ in Color.clear })
+            let host = NSHostingView(rootView: surface.frame(width: 400, height: 300))
+            host.appearance = NSAppearance(named: .darkAqua)
+            host.frame = CGRect(x: 0, y: 0, width: 400, height: 300)
+            host.layoutSubtreeIfNeeded()
+            let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            if let folder = ProcessInfo.processInfo.environment["HEYHELPII_RENDER_DIR"] {
+                try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name))
+            }
+            let color = try #require(bitmap.colorAt(x: bitmap.pixelsWide / 2, y: bitmap.pixelsHigh * 2 / 3))
+            return try #require(color.usingColorSpace(.sRGB))
+        }
+        // Closed, the chat is what is seen at this point.
+        let closed = try middlePixel(reportOpen: false, name: "full-reply-closed.png")
+        #expect(closed.redComponent > 0.8 && closed.greenComponent < 0.3)
+        // Open, none of the chat is.
+        let open = try middlePixel(reportOpen: true, name: "full-reply-open.png")
+        #expect(open.redComponent < 0.1)
+    }
+}

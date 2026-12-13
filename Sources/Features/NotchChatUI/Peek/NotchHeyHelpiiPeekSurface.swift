@@ -65,11 +65,20 @@ public struct NotchHeyHelpiiPeekSurface<Home: View, Chat: View, Settings: View, 
     private var tabAnimation: Animation { reduceMotion ? .easeOut(duration: 0.18) : .spring(response: 0.32, dampingFraction: 0.88) }
     private var insertion: AnyTransition { reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)) }
 
+    /// An open full report is the only thing shown: the tab under it fades out and takes no clicks. Under glass the
+    /// report has no backing of its own, so the chat would show through it. The tab stays alive, so its scroll place is
+    /// still there when the report closes.
+    static func tabOpacity(fullReplyIsOpen: Bool) -> Double { fullReplyIsOpen ? 0 : 1 }
+
     public var body: some View {
+        let fullReplyIsOpen = model.tabs.expandedReplyEntryID != nil
         ZStack(alignment: .top) {
             content
                 .padding(.top, top + 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .animation(tabAnimation) { $0.opacity(Self.tabOpacity(fullReplyIsOpen: fullReplyIsOpen)) }
+                .allowsHitTesting(!fullReplyIsOpen)
+                .accessibilityHidden(fullReplyIsOpen)
             if let entryID = model.tabs.expandedReplyEntryID {
                 fullReply(entryID)
                     .offset(y: -6)

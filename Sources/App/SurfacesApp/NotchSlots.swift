@@ -150,6 +150,12 @@ extension NotchCoordinator {
                                 })
                             ApprovalCardView(center: self.environment.approvals, model: self.approvalCard)
                         }
+                    } else {
+                        // The reply is gone (removed, or another account): the report closes so the chat shows again
+                        // instead of an empty panel.
+                        Color.clear.onAppear { [weak self] in
+                            self?.mutatePresenter { presenter, _ in presenter.tabs.closeFullReply(reason: nil) }
+                        }
                     }
                 }))
     }

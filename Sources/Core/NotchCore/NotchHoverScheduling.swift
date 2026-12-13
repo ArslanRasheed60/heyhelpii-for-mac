@@ -5,6 +5,8 @@ import Foundation
 public enum NotchHoverGeometry {
     public static let dwell: TimeInterval = 0.45
     public static let exitGrace: TimeInterval = 0.35
+    /// An open notch the pointer has stayed off for this long closes by itself.
+    public static let awayClose: TimeInterval = 3
     public static let hysteresis: CGFloat = 24
     public static let topExtra: CGFloat = 4
 
@@ -39,6 +41,11 @@ public struct NotchHoverTracker: Equatable, Sendable {
     public var hoverDwellPendingDisplayIdentifier: NotchDisplayIdentifier?
     public var hoverDwellStartedAt: Date?
     public var hoverExitStartedAt: Date?
+    /// When the pointer was first seen off the open notch. Nil while it is on the notch or nothing is open.
+    public var pointerAwayFromOpenNotchSince: Date?
+    /// The pointer has been on the open notch since it opened. Only then does leaving it start the close: a notch opened
+    /// from the keyboard or by finished work waits for the pointer, or an outside click.
+    public var pointerWasOnOpenNotch = false
     /// A `NotchHoverDwellState` is published, so a clear has something to do.
     public var isHoverDwellPublished = false
     public var lastHoverTickFoundPointerOverNotch = false
@@ -48,9 +55,12 @@ public struct NotchHoverTracker: Equatable, Sendable {
 
     public init() {}
 
-    /// Earliest of the dwell end, the collapse suppression end and the exit grace end.
+    /// Earliest of the dwell end, the collapse suppression end, the exit grace end and the pointer-away close.
     public func nextDeadline(hovered: Bool, collapseSuppressedUntil: Date, now: Date) -> Date? {
         var deadlines: [Date] = []
+        if let pointerAwayFromOpenNotchSince {
+            deadlines.append(pointerAwayFromOpenNotchSince.addingTimeInterval(NotchHoverGeometry.awayClose))
+        }
         if let hoverDwellStartedAt {
             deadlines.append(hoverDwellStartedAt.addingTimeInterval(NotchHoverGeometry.dwell))
         }

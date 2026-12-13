@@ -362,10 +362,36 @@ public extension NotchShell {
         // Steps 10 to 12.
         if let hit {
             hover.hoverExitStartedAt = nil
+            hover.pointerAwayFromOpenNotchSince = nil
             pointerOverNotch(hit, now: now)
+            hover.pointerWasOnOpenNotch = presenter.presentation.isAgentPeek
         } else {
             pointerAwayFromNotch(now: now)
+            closeOpenNotchLeftAlone(now: now)
         }
+    }
+
+    /// An open notch the pointer was on closes once the pointer has stayed off it for `awayClose` (3 s), as an outside
+    /// click closes it. While something still needs it open (`keepsOpenWithPointerAway`) the wait starts again.
+    private mutating func closeOpenNotchLeftAlone(now: Date) {
+        guard presenter.presentation.isAgentPeek, presenter.isHeldOpen else {
+            hover.pointerAwayFromOpenNotchSince = nil
+            hover.pointerWasOnOpenNotch = false
+            return
+        }
+        guard hover.pointerWasOnOpenNotch else { return }
+        guard let since = hover.pointerAwayFromOpenNotchSince else {
+            hover.pointerAwayFromOpenNotchSince = now
+            return
+        }
+        guard now.timeIntervalSince(since) >= NotchHoverGeometry.awayClose else { return }
+        if now < windows.collapseSuppressedUntil || presenter.keepsOpenWithPointerAway {
+            hover.pointerAwayFromOpenNotchSince = now
+            return
+        }
+        hover.pointerAwayFromOpenNotchSince = nil
+        presenter.collapse(now: now)
+        flushPresenter(now: now)
     }
 
     private mutating func clearDwell() {

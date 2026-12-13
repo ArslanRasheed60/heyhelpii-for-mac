@@ -159,6 +159,25 @@ public extension NotchPresenter {
             || isChatTabSessionOpen
     }
 
+    /// Something still needs the open notch, so it stays with the pointer away: typing (the type bar or a chat draft),
+    /// a resize, an answer or voice turn still going, an approval or key settings window holding it, or the intro and
+    /// tour.
+    var keepsOpenWithPointerAway: Bool {
+        isTextInputActive
+            || notchChatComposerHasDraft
+            || isNotchChatBeingResized
+            || isNotchAgentPeekHeldOpen
+            || isNotchHeldOpenForPresentation
+            || world.notchTextResponseInProgress
+            || lastObservedVoiceState != .idle
+            || keepsOpenNotchThroughVoiceTurn
+            || world.tutorialPhase != .inactive
+            || world.shouldShowPreSignInIntro
+            || introHomeWelcomeActive
+            || introHelpiiPeekActive
+            || introHomeWelcomeAutoShownPin
+    }
+
     /// `held` in the resolver.
     var isHeldForResolver: Bool {
         isNotchAgentPeekHeldOpen
